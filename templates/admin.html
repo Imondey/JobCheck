@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 30px;">
+        <h2 style="margin: 0; border: none; padding: 0;">Admin Panel</h2>
+        
+        <form action="{{ url_for('retrain_model') }}" method="POST" style="margin: 0;">
+            <button type="submit" onclick="return confirm('Are you sure? This may take a few seconds.');" style="background: #17a2b8; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: background 0.3s;">
+                Retrain Model
+            </button>
+        </form>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;">
+            <h3 style="margin: 0; color: #555;">Total Users</h3>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #007bff; margin: 10px 0;">{{ user_count }}</p>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;">
+            <h3 style="margin: 0; color: #555;">Total Checks</h3>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #6c757d; margin: 10px 0;">{{ prediction_count }}</p>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;">
+            <h3 style="margin: 0; color: #555;">Fake Jobs</h3>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #dc3545; margin: 10px 0;">{{ fake_count }}</p>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;">
+            <h3 style="margin: 0; color: #555;">Real Jobs</h3>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #28a745; margin: 10px 0;">{{ real_count }}</p>
+        </div>
+    </div>
+
+    {% if daily_chart_url %}
+    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-top: 30px; text-align: center;">
+        <h3 style="margin: 0 0 15px 0; color: #555;">Daily Prediction Trends</h3>
+        <img src="data:image/png;base64,{{ daily_chart_url }}" alt="Daily Activity Chart" style="max-width: 100%; height: auto; border-radius: 4px;">
+    </div>
+    {% endif %}
+
+    <h3 style="margin-top: 50px; color: #333;">User Database</h3>
+    <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden;">
+        <thead>
+            <tr style="background-color: #343a40; color: white; text-align: left;">
+                <th style="padding: 12px;">ID</th>
+                <th style="padding: 12px;">Username</th>
+                <th style="padding: 12px;">Email</th>
+                <th style="padding: 12px;">Last Login</th>
+                <th style="padding: 12px;">Role</th>
+                <th style="padding: 12px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in all_users %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 12px;">{{ user.id }}</td>
+                <td style="padding: 12px;">{{ user.username }}</td>
+                <td style="padding: 12px;">{{ user.email }}</td>
+                <td style="padding: 12px; color: #666;">
+                    {% if user.last_login %}
+                        {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    {% if user.username == 'Admin' %}
+                        <span style="background: #d63384; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.9em;">Super Admin</span>
+                    {% elif user.is_admin %}
+                        <span style="background: #007bff; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.9em;">Acting Admin</span>
+                    {% else %}
+                        <span style="background: #6c757d; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.9em;">User</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    {% if user.username == 'Admin' %}
+                        <span style="color: #999; font-style: italic;">Protected</span>
+                    {% else %}
+                        {% if user.is_admin %}
+                            {% if user.id == current_user.id %}
+                                <span style="color: #6c757d; font-style: italic; font-weight: bold;">(You)</span>
+                            {% else %}
+                                <a href="{{ url_for('demote_user', user_id=user.id) }}" style="color: #dc3545; text-decoration: none; font-weight: bold; border: 1px solid #dc3545; padding: 4px 8px; border-radius: 4px;">Demote</a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('promote_user', user_id=user.id) }}" style="color: #28a745; text-decoration: none; font-weight: bold; border: 1px solid #28a745; padding: 4px 8px; border-radius: 4px;">Promote</a>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3 style="margin-top: 50px; color: #333;">Overall JobCheck History</h3>
+    <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden;">
+        <thead>
+            <tr style="background-color: #343a40; color: white; text-align: left;">
+                <th style="padding: 12px;">Username</th>
+                <th style="padding: 12px;">Date</th>
+                <th style="padding: 12px;">Time</th>
+                <th style="padding: 12px;">Job Description (Snippet)</th>
+                <th style="padding: 12px;">Prediction</th>
+                <th style="padding: 12px;">Confidence Level</th>
+                <th style="padding: 12px;">Feedback</th> 
+                <th style="padding: 12px;">Action</th> </tr>
+        </thead>
+        <tbody>
+            {% for item in all_history %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 12px; font-weight: bold;">{{ item.user.username }}</td>
+                <td style="padding: 12px;">{{ item.timestamp.strftime('%d-%m-%Y') }}</td>
+                <td style="padding: 12px;">{{ item.timestamp.strftime('%I:%M %p') }}</td>
+                <td style="padding: 12px;">{{ item.job_description }}</td>
+                {% if item.prediction == 'Fake' %}
+                <td style="padding: 12px; font-weight: bold; color: #dc3545;">
+                    {{ item.prediction }}
+                </td>
+                {% else %}
+                <td style="padding: 12px; font-weight: bold; color: #28a745;">
+                    {{ item.prediction }}
+                </td>
+                {% endif %}
+                <td style="padding: 12px;">{{ "%.2f"|format(item.confidence) }}%</td>
+                
+                <td style="padding: 12px;">
+                    {% if item.feedback == 'Good' %}
+                        <span style="color: #28a745; font-weight: bold;">👍 Good</span>
+                    {% elif item.feedback == 'Bad' %}
+                        <span style="color: #dc3545; font-weight: bold;">👎 Bad</span>
+                    {% else %}
+                        <span style="color: #ccc;">-</span>
+                    {% endif %}
+                </td>
+                
+                <td style="padding: 12px;">
+                    <form action="{{ url_for('delete_history', history_id=item.id) }}" method="POST" style="margin: 0;">
+                        <button type="submit" onclick="return confirm('Permanently delete this record?');" 
+                                style="background: #dc3545; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; transition: background 0.3s; display: inline-flex; align-items: center; justify-content: center;" title="Delete Record">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                            </svg>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 40px; text-align: center;">
+        <p>You are logged in as <strong>{{ current_user.username }}</strong>.</p>
+        <a href="{{ url_for('dashboard') }}" style="color: #007bff; text-decoration: none;">Go to User Dashboard</a>
+    </div>
+</div>
+{% endblock %}

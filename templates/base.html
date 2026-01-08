@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobCheck AI</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; }
+        
+        /* Navbar Styling */
+        .navbar {
+            background-color: #343a40;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        
+        .nav-brand { font-size: 2.2rem; font-weight: bold; color: white; text-decoration: none; }
+        
+        .nav-links a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover { color: white; }
+        
+        /* Active/Special Link Styling */
+        .nav-links a.active { color: white; font-weight: bold; }
+        .btn-logout { background: #dc3545; padding: 5px 10px; border-radius: 4px; color: white !important; }
+
+        .container { padding: 20px; }
+        
+        /* Flash Messages */
+        .alert { padding: 15px; margin: 20px auto; max-width: 800px; border-radius: 5px; text-align: center; font-weight: 500; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .alert-message { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; } /* Default Blue */
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; } /* Green */
+        .alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; } /* Red */
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="nav-brand">JobCheck</a>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                
+                {% if not current_user.is_admin or request.endpoint == 'admin_panel' %}
+                    <a href="{{ url_for('view_flags') }}" 
+                       {% if current_user.is_admin %}style="color: #ffc107; font-weight: bold;"{% endif %}>
+                       Flagged Post
+                    </a>
+                {% endif %}
+
+                {% if current_user.is_admin and request.endpoint == 'admin_panel' %}
+                    <a href="{{ url_for('export_report') }}" style="color: #ffc107; font-weight: bold;">Export Data</a>
+                {% endif %}
+
+                {% if request.endpoint != 'admin_panel' and not (current_user.is_admin and request.endpoint == 'view_flags') %}
+                    <a href="{{ url_for('history') }}">History</a>
+                {% endif %}
+                
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_panel') }}">Admin Panel</a>
+                {% endif %}
+                
+                <span style="margin-left: 15px; color: #666; font-size: 0.9em;">|</span>
+                <span style="margin-left: 15px; color: #fff;">Hello, {{ current_user.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category if category != 'message' else 'message' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

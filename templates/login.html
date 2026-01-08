@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .auth-box { 
+        max-width: 400px; 
+        margin: 80px auto; 
+        padding: 40px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        text-align: center; 
+    }
+    
+    .auth-box h2 {
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .form-group {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        padding-right: 45px; 
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 1rem;
+    }
+
+    /* --- PASSWORD ICON STYLES --- */
+    .password-wrapper {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #777;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .toggle-password svg {
+        width: 20px;
+        height: 20px;
+        stroke-width: 2; 
+    }
+
+    .toggle-password:hover {
+        color: #333;
+    }
+    /* -------------------------------- */
+
+    /* [NEW] Style for Forgot Password Link */
+    .forgot-link {
+        display: block;
+        text-align: right;
+        margin-top: -10px; /* Pull it closer to password field */
+        margin-bottom: 20px;
+        color: #007bff;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background-color: #007bff;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .btn-submit:hover {
+        background-color: #0056b3;
+    }
+    
+    .switch-link {
+        margin-top: 15px;
+        display: block;
+        color: #007bff;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="auth-box">
+    <h2>Login</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter your username" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Password</label>
+            <div class="password-wrapper">
+                <input type="password" name="password" id="password" placeholder="Enter your password" required>
+                
+                <span class="toggle-password" onclick="togglePassword()">
+                    <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+            </div>
+        </div>
+        
+        <a href="{{ url_for('forgot_password') }}" class="forgot-link">Forgot Password?</a>
+        
+        <input type="submit" value="Login" class="btn-submit">
+    </form>
+    <a href="{{ url_for('register') }}" class="switch-link">Don't have an account? Register here</a>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const iconSpan = document.querySelector('.toggle-password');
+        
+        // 1. Eye Icon (Show)
+        const eyeIcon = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>`;
+            
+        // 2. Eye Slash Icon (Hide)
+        const eyeSlashIcon = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07-2.32 2.32"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>`;
+        
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            iconSpan.innerHTML = eyeSlashIcon; 
+        } else {
+            passwordInput.type = "password";
+            iconSpan.innerHTML = eyeIcon; 
+        }
+    }
+</script>
+{% endblock %}

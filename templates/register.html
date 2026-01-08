@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .auth-box { 
+        max-width: 400px; 
+        margin: 80px auto; 
+        padding: 40px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        text-align: center; 
+    }
+    
+    .auth-box h2 {
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    /* This fixes the alignment issue */
+    .form-group {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block; /* Forces label to be on its own line */
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 1rem;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background-color: #28a745; /* Green for Register */
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .btn-submit:hover {
+        background-color: #218838;
+    }
+
+    .switch-link {
+        margin-top: 15px;
+        display: block;
+        color: #007bff;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="auth-box">
+    <h2>Register</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Choose a username" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Choose a password" required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" placeholder="Re-enter password" required>
+        </div>
+        
+        <input type="submit" value="Register" class="btn-submit">
+    </form>
+    <a href="{{ url_for('login') }}" class="switch-link">Already have an account? Login here</a>
+</div>
+{% endblock %}

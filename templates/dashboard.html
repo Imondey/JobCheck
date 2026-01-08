@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Full Frame Dashboard Layout */
+    .dashboard-wrapper {
+        display: grid;
+        grid-template-columns: 3fr 2fr; /* 60% Form, 40% Results */
+        gap: 40px;
+        /* [FIX] Dynamic height calculation to fit screen exactly minus navbar */
+        height: calc(100vh - 100px); 
+        overflow: hidden; /* Prevents body scroll */
+    }
+
+    /* Scrollable Input Panel */
+    .input-panel {
+        background-color: #ffffff;
+        padding-right: 20px;
+        padding-bottom: 40px; /* Extra space at bottom */
+        overflow-y: auto; /* Internal scrolling */
+        height: 100%;
+        border-right: 1px solid #eee;
+    }
+
+    /* Scrollable Result Panel */
+    .result-panel {
+        background-color: #f8f9fa;
+        border-radius: 12px;
+        padding: 30px 20px; 
+        height: 100%;
+        box-sizing: border-box; 
+        
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start; 
+        align-items: center;
+        text-align: center;
+        
+        overflow-y: auto; 
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .full-width { grid-column: span 2; }
+
+    label { font-weight: 600; color: #34495e; margin-bottom: 5px; display: block; }
+    
+    input, select, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box; 
+    }
+
+    .btn-submit {
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        padding: 15px;
+        font-size: 1.1rem;
+        border-radius: 6px;
+        transition: background 0.3s;
+    }
+    .btn-submit:hover { background: #0056b3; }
+
+    /* Modern Scrollbar Styling */
+    .input-panel::-webkit-scrollbar, .result-panel::-webkit-scrollbar { width: 8px; }
+    .input-panel::-webkit-scrollbar-track, .result-panel::-webkit-scrollbar-track { background: #f1f1f1; }
+    .input-panel::-webkit-scrollbar-thumb, .result-panel::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+    .input-panel::-webkit-scrollbar-thumb:hover, .result-panel::-webkit-scrollbar-thumb { background: #aaa; }
+
+    .chart-img {
+        max-width: 90%;
+        max-height: 400px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin: 20px 0; 
+    }
+    
+    .empty-state {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="input-panel">
+        <h2 style="margin-top:0;">Job Details</h2>
+        
+        <form method="POST" class="form-grid" enctype="multipart/form-data">
+            
+            <div class="full-width">
+                <label>Job Title</label>
+                <input type="text" name="title">
+            </div>
+
+            <div class="full-width" style="background: #e9ecef; padding: 15px; border-radius: 6px; margin-bottom: 10px;">
+                <label>📸 Upload Job Image (Optional)</label>
+                <input type="file" name="job_image" accept=".jpg, .jpeg, .png">
+                <small style="color: #666; display: block; margin-top: 5px;">Upload a screenshot of the job posting. Text will be extracted automatically.</small>
+            </div>
+
+            <div>
+                <label>Location</label>
+                <input type="text" name="location">
+            </div>
+            <div>
+                <label>Salary Range</label>
+                <input type="text" name="salary_range">
+            </div>
+            <div class="full-width">
+                <label>Company Profile</label>
+                <textarea name="company_profile" rows="3"></textarea>
+            </div>
+            <div class="full-width">
+                <label>Requirements</label>
+                <textarea name="requirements" rows="3"></textarea>
+            </div>
+            <div>
+                <label>Employment Type</label>
+                <select name="employment_type">
+                    <option value="Full-time">Full-time</option>
+                    <option value="Part-time">Part-time</option>
+                    <option value="Contract">Contract</option>
+                    <option value="Temporary">Temporary</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div>
+                <label>Required Experience</label>
+                <select name="required_experience">
+                    <option value="">Select Experience</option>
+                    <option value="Entry level">Entry level</option>
+                    <option value="Internship">Internship</option>
+                    <option value="Associate">Associate</option>
+                    <option value="Mid-Senior level">Mid-Senior level</option>
+                    <option value="Director">Director</option>
+                    <option value="Executive">Executive</option>
+                    <option value="Not Applicable">Not Applicable</option>
+                </select>
+            </div>
+            <div>
+                <label>Required Education</label>
+                <select name="required_education">
+                    <option value="">Select Education</option>
+                    <option value="High School or equivalent">High School or equivalent</option>
+                    <option value="Associate Degree">Associate Degree</option>
+                    <option value="Bachelor's Degree">Bachelor's Degree</option>
+                    <option value="Master's Degree">Master's Degree</option>
+                    <option value="Doctorate">Doctorate</option>
+                    <option value="Unspecified">Unspecified</option>
+                </select>
+            </div>
+            <div>
+                <label>Industry</label>
+                <select name="industry">
+                    <option value="">Select Industry</option>
+                    <option value="Information Technology and Services">Information Technology</option>
+                    <option value="Computer Software">Computer Software</option>
+                    <option value="Internet">Internet</option>
+                    <option value="Financial Services">Financial Services</option>
+                    <option value="Hospital & Health Care">Healthcare</option>
+                    <option value="Education Management">Education</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <input type="submit" value="Analyze Job" class="btn-submit full-width">
+        </form>
+    </div>
+
+    <div class="result-panel">
+        {% if prediction %}
+            <div style="text-align: center; width: 100%;">
+                <h3 style="margin: 0 0 10px 0; color: #333;">Analysis Result</h3>
+                
+                {% if 'Fake' in prediction %}
+                    <div style="font-size: 1.8rem; font-weight: bold; margin-bottom: 5px; color: #dc3545;">
+                {% else %}
+                    <div style="font-size: 1.8rem; font-weight: bold; margin-bottom: 5px; color: #28a745;">
+                {% endif %}
+                        {{ prediction }}
+                    </div>
+                
+                {% if chart_url %}
+                <div style="background: white; padding: 10px; border-radius: 12px; 
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: inline-block; margin: 15px 0;">
+                    <img src="data:image/png;base64,{{ chart_url }}" alt="Chart" 
+                         style="max-height: 300px; width: auto; display: block;">
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 10px;">
+                
+                {% if prediction_id %}
+                <form action="{{ url_for('submit_feedback') }}" method="POST" style="margin: 0;">
+                    <input type="hidden" name="prediction_id" value="{{ prediction_id }}">
+                    <button type="submit" name="feedback" value="Good" 
+                            style="border: 1px solid #28a745; background: #f0fff4; color: #28a745; 
+                                   padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600;">
+                        👍 Good
+                    </button>
+                    <button type="submit" name="feedback" value="Bad" 
+                            style="border: 1px solid #dc3545; background: #fff5f5; color: #dc3545; 
+                                   padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600;">
+                        👎 Bad
+                    </button>
+                </form>
+                {% endif %}
+
+                <form action="{{ url_for('flag_job') }}" method="POST" style="margin: 0;">
+                    <input type="hidden" name="job_description" value="{{ original_input }}">
+                    <input type="hidden" name="prediction" value="{{ prediction }}">
+                    
+                    <button type="submit" onclick="return confirm('Flag this post for review?');"
+                            style="border: 1px solid #ffc107; background: #fff5f5; color: red;
+                                   padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600;">
+                        🚩 Flag
+                    </button>
+                </form>
+            </div>
+
+        {% else %}
+            <div class="empty-state" style="color: #aaa;">
+                <h2>📊 Analysis Ready</h2>
+                <p>Fill out the form or upload an image to see results here.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
